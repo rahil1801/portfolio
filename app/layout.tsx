@@ -36,7 +36,7 @@ export default function RootLayout({
       lang="en"
       className={`${GeistSans.variable} ${GeistMono.variable}`}
     >
-      <body className="font-sans">{children}</body>
+      <body className="font-sans overflow-x-hidden">{children}</body>
     </html>
   )
 }

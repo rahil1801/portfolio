@@ -830,6 +830,14 @@ export default function Portfolio() {
                     {[
                       {
                         id:"1",
+                        title:"Mastering Data Science - Analysis to Application",
+                        issuer:"Udemy",
+                        link:"https://udemy-certificate.s3.amazonaws.com/pdf/UC-33639e95-03aa-4946-bc8b-9de986346020.pdf",
+                        date:"Sept 2025",
+                        desc:"Successfully completed the Mastering Data Science - Analysis to Application on Udemy, taught by Aditya Wadkar | Project Maker."
+                      },
+                      {
+                        id:"2",
                         title:"React, NodeJS, Express & MongoDB - The Fullstack Guide",
                         issuer:"Udemy",
                         link:"https://udemy-certificate.s3.amazonaws.com/pdf/UC-d081ad15-a1c9-42ec-875f-f595dc56cedc.pdf",
@@ -837,7 +845,7 @@ export default function Portfolio() {
                         desc:"Successfully completed the MERN Fullstack Guide (React, NodeJS, Express & MongoDB) on Udemy, taught by Maximilian Schwarzmüller & Manuel Lorenz (Academind)."
                       },
                       {
-                        id:"2",
+                        id:"3",
                         title:"Internship on Artificial Intelligence and Data Analytics",
                         issuer:"Edunet Foundation",
                         link:"https://drive.google.com/file/d/1KTgdRPTj2XhQlfMJl-osM6KjipUg4ieI/view?usp=sharing",
