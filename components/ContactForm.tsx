@@ -4,23 +4,25 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { Input } from "./ui/input";
-import { Textarea } from "./ui/textarea";
-import { Button } from "./ui/button";
-import { Mail } from "lucide-react";
+import { ArrowUpRight, LoaderCircle } from "lucide-react";
+import { socials } from "@/data/portfolio";
 
+// Mirrors the server-side schema in app/api/contact/route.ts, which trims before measuring.
 const contactSchema = z.object({
-  firstName: z.string().min(2, "First Name must be at least 2 characters").max(100, "First Name too long"),
-  lastName: z.string().min(2, "Last Name must be at least 2 characters").max(100, "Last Name too long"),
-  email: z.string().email("Invalid email").max(200, "Email too long"),
-  subject: z.string().min(5, "Subject must be at least 5 characters").max(200, "Subject too long"),
-  message: z.string().min(5, "Message must be at least 5 characters").max(5000, "Message too long"),
+  firstName: z.string().trim().min(2, "First Name must be at least 2 characters").max(100, "First Name too long"),
+  lastName: z.string().trim().min(2, "Last Name must be at least 2 characters").max(100, "Last Name too long"),
+  email: z.string().trim().email("Enter a valid email, like name@example.com").max(200, "Email too long"),
+  subject: z.string().trim().min(5, "Subject must be at least 5 characters").max(200, "Subject too long"),
+  message: z.string().trim().min(5, "Message must be at least 5 characters").max(5000, "Message too long"),
 });
 
 type ContactFormData = z.infer<typeof contactSchema>;
+type Status = { ok: boolean; text: string };
+
+const linkedin = socials.find((s) => s.label === "LinkedIn")!.href;
 
 export default function ContactForm() {
-  const [serverMessage, setServerMessage] = useState<string | null>(null);
+  const [status, setStatus] = useState<Status | null>(null);
 
   const {
     register,
@@ -33,7 +35,7 @@ export default function ContactForm() {
   });
 
   const onSubmit = async (data: ContactFormData) => {
-    setServerMessage(null);
+    setStatus(null);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
@@ -41,99 +43,99 @@ export default function ContactForm() {
         body: JSON.stringify(data),
       });
 
-      const result = await res.json();
+      const result = await res.json().catch(() => null);
       if (!res.ok) throw new Error(result?.message || "Failed to send");
 
-      setServerMessage("✅ Message sent successfully!");
+      setStatus({ ok: true, text: "Message sent successfully. Thank you, I'll get back to you soon." });
       reset();
-    } catch (e: any) {
-      setServerMessage(`❌ ${e.message || "Something went wrong"}`);
+    } catch (e) {
+      const reason = e instanceof Error && !(e instanceof TypeError) ? e.message : "The message could not be sent";
+      setStatus({ ok: false, text: reason.replace(/\.$/, "") });
     }
   };
 
+  const field = (name: keyof ContactFormData) => ({
+    id: name,
+    className: "field",
+    "aria-invalid": Boolean(errors[name]),
+    "aria-describedby": errors[name] ? `${name}-error` : undefined,
+    ...register(name),
+  });
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-      <div className="grid md:grid-cols-2 gap-4">
-        <div>
-            <label htmlFor="firstName" className="block text-sm font-medium text-gray-300 mb-2">First Name</label>
-            <Input
-                id="firstName"
-                {...register("firstName")}
-                className="bg-white/5 border-white/10 text-white placeholder:text-gray-500 focus:border-purple-400"
-                placeholder="John"
-            />
-            {errors.firstName && <p className="text-sm text-red-600 mt-1">{errors.firstName.message}</p>}
-        </div>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-7">
+      <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
+        <Field name="firstName" label="First Name" error={errors.firstName?.message}>
+          <input {...field("firstName")} autoComplete="given-name" />
+        </Field>
+        <Field name="lastName" label="Last Name" error={errors.lastName?.message}>
+          <input {...field("lastName")} autoComplete="family-name" />
+        </Field>
+      </div>
+      <Field name="email" label="Email" error={errors.email?.message}>
+        <input {...field("email")} type="email" autoComplete="email" placeholder="name@example.com" />
+      </Field>
+      <Field name="subject" label="Subject" error={errors.subject?.message}>
+        <input {...field("subject")} placeholder="Project discussion" />
+      </Field>
+      <Field name="message" label="Message" error={errors.message?.message}>
+        <textarea {...field("message")} rows={4} placeholder="Tell me about your project, or just say hello" />
+      </Field>
 
-        <div>
-            <label htmlFor="lastName" className="block text-sm font-medium text-gray-300 mb-2">Last Name</label>
-            <Input
-                id="lastName"
-                {...register("lastName")}
-                className="bg-white/5 border-white/10 text-white placeholder:text-gray-500 focus:border-purple-400"
-                placeholder="Doe"
-            />
-            {errors.lastName && <p className="text-sm text-red-600 mt-1">{errors.lastName.message}</p>}
-        </div>
-    </div>
-        <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-2">Email</label>
-            <Input
-                id="email"
-                type="email"
-                {...register("email")}
-                className="bg-white/5 border-white/10 text-white placeholder:text-gray-500 focus:border-purple-400"
-                placeholder="john@example.com"
-            />
-            {errors.email && <p className="text-sm text-red-600 mt-1">{errors.email.message}</p>}
-        </div>
-
-        <div>
-            <label htmlFor="subject" className="block text-sm font-medium text-gray-300 mb-2">Subject</label>
-            <Input
-                id="subject"
-                {...register("subject")}
-                className="bg-white/5 border-white/10 text-white placeholder:text-gray-500 focus:border-purple-400"
-                placeholder="Project Discussion"
-            />
-            {errors.subject && <p className="text-sm text-red-600 mt-1">{errors.subject.message}</p>}
-        </div>
-
-        <div>
-            <label htmlFor="message" className="block text-sm font-medium text-gray-300 mb-2">Message</label>
-            <Textarea
-                id="message"
-                {...register("message")}
-                className="bg-white/5 border-white/10 text-white placeholder:text-gray-500 focus:border-purple-400"
-                placeholder="Tell me about your project or just say hello..."
-            />
-            {errors.message && <p className="text-sm text-red-600 mt-1">{errors.message.message}</p>}
-        </div>
-
-        <Button
-            type="submit"
-            size="lg"
-            disabled={isSubmitting}
-            className="w-full cursor-pointer bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white transition-all duration-300 transform hover:scale-105"
-        >
-            {
-                isSubmitting ? 
-                    <>
-                        <Mail className="mr-2" size={20} />
-                        Sending Message...
-                    </> : 
-                    <>
-                        <Mail className="mr-2" size={20} />
-                        Send Message
-                    </>
-            }
-        </Button>
-
-        {serverMessage && (
-            <p className={`text-sm ${serverMessage.startsWith("✅") ? "text-green-600" : "text-red-600"}`}>
-            {serverMessage}
-            </p>
+      <button type="submit" disabled={isSubmitting} className="btn btn-solid w-full !min-h-14 !text-lg">
+        {isSubmitting ? (
+          <>
+            Sending Message <LoaderCircle aria-hidden className="animate-spin" />
+          </>
+        ) : (
+          <>
+            Send Message <ArrowUpRight aria-hidden />
+          </>
         )}
+      </button>
+
+      <div role="status" aria-live="polite">
+        {status && (
+          <p className={status.ok ? "text-gold" : "text-destructive"}>
+            {status.text}
+            {!status.ok && (
+              <>
+                {". You can also reach me on "}
+                <a href={linkedin} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                  LinkedIn
+                </a>
+                .
+              </>
+            )}
+          </p>
+        )}
+      </div>
     </form>
+  );
+}
+
+function Field({
+  name,
+  label,
+  error,
+  children,
+}: {
+  name: string;
+  label: string;
+  error?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <label htmlFor={name} className="block text-[0.95rem] text-smoke">
+        {label}
+      </label>
+      {children}
+      {error && (
+        <p id={`${name}-error`} className="mt-2 text-[0.95rem] text-destructive">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }

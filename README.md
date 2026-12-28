@@ -18,34 +18,42 @@ I believe in building projects that **solve real-world problems** while also exp
 ---
 
 ## Features
--  Modern, clean, and minimal UI  
--  Smooth animations with Framer Motion  
--  Fully responsive design (mobile-first)  
--  Integrated social links (GitHub, LinkedIn, Medium, Upwork)  
--  Contact form with email integration  
--  Future scopes section to highlight upcoming AI projects  
+- 3D hero: the Nibras flame as a lit object that follows the pointer, with a scroll flight through its seam
+- Pinned project showcase where every project has its own light, plus a detail view for each
+- Contact form with validation, rate limiting, MongoDB storage and email through Resend
+- Lighter 3D scene on phones, a still version for reduced motion, and a drawn fallback without WebGL
+- Keyboard accessible, with SEO metadata, sitemap and structured data
 
 ---
 
 ## Tech Stack
-This portfolio is built with the following technologies:
+- **Next.js 14 (App Router) + TypeScript**
+- **Tailwind CSS 4** and **shadcn/ui**
+- **Three.js, React Three Fiber and Drei** for the hero
+- **Framer Motion** and **Lenis** for motion and smooth scrolling
+- **MongoDB (Mongoose)** and **Resend** for the contact form
 
--  **Next.js 14 (App Router) + TypeScript** – React framework for production-ready apps  
--  **TailwindCSS** – Utility-first CSS framework for styling  
--  **Framer Motion** – Animations and transitions  
--  **shadcn/ui** – Reusable UI components  
--  **Lucide Icons** – Beautiful icons for UI  
-
-Deployed on **Vercel** for fast, reliable, and free hosting.
+Deployed on **Vercel**.
 
 ---
 
-## Sections
-- **Hero** – A clean introduction  
-- **About Me** – My skills, journey, and passions  
-- **Projects** – Showcasing some of my best work  
-- **Future Scopes & Training** – My upcoming AI plans  
-- **Contact** – Easy ways to connect with me  
+## Where things live
+| Path | What it holds |
+| --- | --- |
+| `data/portfolio.ts` | All text, links, projects and skills. Edit content here. |
+| `lib/blades.ts` | The logo shape, shared by the SVG mark and the 3D model |
+| `components/three/` | Hero scene, materials and particles |
+| `components/sections/` | One file per page section |
+| `components/site/` | Navigation, scrolling, cursor light |
+| `app/globals.css` | Colours, type and showcase layout |
+
+## Run locally
+Copy `.env.example` to `.env.local`, fill in the three values, then:
+
+```bash
+npm install
+npm run dev
+```
 
 ---
 
